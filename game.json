@@ -1,0 +1,52 @@
+{
+  "title": "The Amazing Spider-Man 2",
+  "package": "re_tasm2-nx",
+  "nro": "re_tasm2-nx.nro",
+  "nro_from_player": true,
+  "nro_url": "nro/re_tasm2-nx.nro",
+  "shaders": true,
+  "shaders_from_nro": true,
+  "compress_shaders": true,
+  "asis": [
+    ".*"
+  ],
+  "min_pack_size": 4096,
+  "zxc": [],
+  "lz4": [],
+  "skip": [
+    "\\$SystemUpdate/.*",
+    "\\$TitleUpdate/.*",
+    "achievements/.*",
+    "AvatarAssetPack",
+    "default\\.xexp"
+  ],
+  "needs": [
+    "Data/.*\\.pkz",
+    "Video/.*\\.usm"
+  ],
+  "dlc": true,
+  "title_id": "41560905",
+  "dlc_packs": [
+    {
+      "name": "Electro-Proof Suit",
+      "size": 2494464
+    },
+    {
+      "name": "Ends of the Earth Suit",
+      "size": 3944448
+    },
+    {
+      "name": "Web Threads Suit Pack"
+    }
+  ],
+  "lsfg": true,
+  "game_files": false,
+  "texts": {
+    "game": "Your Xbox 360 disc of The Amazing Spider-Man 2 as an <code>.iso</code>, or the folder it was extracted to (with <code>default.xex</code>, <code>Data</code> and <code>Video</code>).",
+    "dlc": "Choose the DLC you own, one file or several at once. Two formats work:<ul class=\"note\"><li><b>Xbox 360 package:</b> one file with a long name of letters and digits and no extension, such as <code>1FFA57D1…4641</code>. On the console's drive it is in <code>Content/0000000000000000/41560905/00000002/</code>. It is not an <code>.iso</code> or an <code>.xex</code>.</li><li><b><code>.zip</code></b> with that package inside, as it is: the page takes the package out for you. Extract <code>.rar</code> and <code>.7z</code> files first.</li></ul>",
+    "settings": "The package holds the port's default settings file, <code>tasm2.toml</code>; the start menu's Settings change it.",
+    "footer": "The Amazing Spider-Man 2 is a trademark of Marvel and Activision. Unofficial fan port: not affiliated with or endorsed by Activision, Marvel, Beenox, Microsoft or Nintendo.",
+    "nro": "This site could not give the port's NRO by itself. Download <code>re_tasm2-nx.nro</code> from the port's <a href=\"https://github.com/daitama/re_tasm2-nx/releases\">releases page</a> and choose it here. The page checks it is the one this release was made for, reads the shaders built into it, and puts it in the package.",
+    "game_files": "Put your game's files in the zip (recommended: the zip then has everything for the SD card, about 7 GB). They are read on this computer and not uploaded. Untick it if they are already on the SD card, or to copy them yourself to <code>switch/re_tasm2-nx/game_root/</code> (and the DLC to <code>switch/re_tasm2-nx/dlc/</code>)."
+  }
+}

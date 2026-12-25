@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>web installer</title>
+  <meta name="description" content="Builds the Nintendo Switch package of a renut-ultimate port from your own copy of the game, in your browser.">
+  <link rel="icon" href="./icon.png">
+  <style>
+    /* renut_nx_ultimate_installer: a port changes the colours here, game.json and icon.png */
+    :root { color-scheme: dark; --bg: #0b1020; --panel: rgba(20, 28, 52, .86); --inset: rgba(6, 10, 24, .8); --text: #eef2ff;
+      --muted: #aab4d4; --accent: #ffb547; --sky: #6aa8ff; --primary: #3f6fe0; --good: #5fd27f; --bad: #ff6b6b;
+      --line: rgba(255, 255, 255, .12); }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; color: var(--text); background: var(--bg);
+      font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body::before { content: ""; position: fixed; inset: 0; z-index: -1;
+      background: radial-gradient(60% 45% at 85% 10%, rgba(255, 181, 71, .16), transparent 70%),
+                  radial-gradient(70% 55% at 10% 20%, rgba(106, 168, 255, .24), transparent 70%), var(--bg); }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 16px; display: flex; flex-direction: column; gap: 14px; }
+    header { text-align: center; }
+    h1 { font-size: 2.2rem; font-weight: 900; margin: 0 0 12px; overflow-wrap: anywhere; }
+    h1 span { color: var(--accent); }
+    .icon { display: block; width: 160px; height: 160px; margin: 0 auto 14px; border-radius: 22px; object-fit: cover;
+      border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, .55); }
+    .lead { color: var(--muted); margin: 0 auto; max-width: 680px; }
+    .version { display: inline-block; margin-top: 10px; padding: 2px 10px; border: 1px solid var(--accent); border-radius: 999px;
+      color: var(--accent); font-size: .85rem; font-weight: 700; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; }
+    h2 { font-size: 1.1em; margin: 0 0 10px; }
+    button, label.button { display: inline-block; background: #1b2b52; color: #fff; border: 1px solid #34508a; border-radius: 10px;
+      padding: .5em 1.05em; font: inherit; font-weight: 700; cursor: pointer; margin: 0 6px 6px 0; }
+    button.primary:not(:disabled) { background: var(--primary); border-color: #6f95f0; }
+    button:disabled { background: #111a30; border-color: #111a30; color: #5b6890; cursor: default; }
+    input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .chosen { color: var(--muted); margin-top: 8px; }
+    .detected { margin-top: 12px; background: var(--inset); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px;
+      word-break: break-word; }
+    .detected.good { border-color: var(--good); color: var(--good); }
+    .detected.bad { border-color: var(--bad); color: var(--bad); }
+    ul.note { padding-left: 20px; margin-top: 4px; }
+    .packs { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; }
+    .packs li { display: flex; gap: 10px; background: var(--inset); border: 1px solid var(--line); border-radius: 10px;
+      padding: 6px 14px; color: var(--muted); }
+    .packs li span:nth-child(2) { flex: 1; overflow-wrap: anywhere; }
+    .packs li.found { border-color: var(--good); color: var(--good); }
+    .option { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 12px; color: var(--muted); }
+    .option input { margin-top: 5px; }
+    .coverage { flex-direction: column; gap: 4px; margin-left: 26px; }
+    .coverage label { display: flex; gap: 8px; align-items: flex-start; }
+    progress { width: 100%; height: 12px; margin-top: 12px; accent-color: var(--sky); }
+    /* tasm-nx-installer (2026-12-21): the detailed progress (app.js showProgress) */
+    #status { margin-top: 6px; display: grid; gap: 2px; font-size: 14px; }
+    #status-stage { color: var(--text, inherit); font-weight: 600; }
+    #status-time { color: var(--muted); font-variant-numeric: tabular-nums; }
+    #log { font: 13px/1.45 ui-monospace, monospace; color: var(--muted); white-space: pre-wrap; max-height: 14em; overflow: auto;
+      margin-top: 8px; }
+    .error { color: var(--bad); }
+    ol { margin: 0; padding-left: 20px; }
+    code { overflow-wrap: anywhere; background: rgba(0, 0, 0, .45); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px; }
+    .note { color: var(--muted); font-size: .92rem; margin: 10px 0 0; }
+    footer { text-align: center; color: var(--muted); font-size: .85rem; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span data-game="package"></span> web installer</h1>
+    <img class="icon" src="./icon.png" alt="The Amazing Spider-Man 2" width="160" height="160" onerror="this.hidden = true">
+    <p class="lead">Compiles the shaders of the <strong>Nintendo Switch</strong> port of <strong data-game="title"></strong> ahead of
+      time, so the game stutters much less while it meets them. Everything runs in <strong>this browser</strong>: nothing is uploaded.</p>
+    <span class="version" id="version"></span>
+  </header>
+  <!-- tasm-nx-installer (2026-12-21): the NRO is never in git: the published site gets it
+       from the port's release (.github/workflows/pages.yml); only a site without it shows this step (2026-12-22) -->
+  <section id="nro-step" hidden>
+    <h2><span class="n"></span>The port's NRO</h2>
+    <label class="button" for="nro">Choose <span data-game="nro"></span></label>
+    <input id="nro" type="file" accept=".nro">
+    <p class="note" data-text="nro"></p>
+    <div class="chosen" id="nro-chosen">Nothing chosen yet.</div>
+    <div class="detected" id="nro-detected" hidden></div>
+  </section>
+  <section id="game-step">
+    <h2><span class="n">1. </span>Choose your game</h2>
+    <!-- tasm-nx-installer (2026-12-21): game.json "game_files": false, the game's files out of the zip unless ticked;
+         2026-12-22 (the user): ticked by default, and here, over the buttons it needs -->
+    <label class="option" id="game-files-row" hidden><input id="game-files" type="checkbox" checked>
+      <span data-text="game_files"></span></label>
+    <div id="game-pick">
+    <label class="button" for="iso">Choose the disc image (.iso)</label>
+    <label class="button" for="folder">Choose an extracted folder</label>
+    <input id="iso" type="file" accept=".iso">
+    <input id="folder" type="file" webkitdirectory>
+    <p class="note" data-text="game"></p>
+    <div class="chosen" id="chosen">Nothing chosen yet.</div>
+    <div class="detected" id="detected" hidden></div>
+    </div>
+  </section>
+  <!-- blur-nx-installer (2026-11-18): the title update, for a port recompiled from one (game.json "update") -->
+  <section id="update-step" hidden>
+    <h2><span class="n"></span>Add <span data-update="title"></span></h2>
+    <label class="button" for="update">Choose the update package</label>
+    <label class="button" for="update-folder">Choose an extracted folder</label>
+    <input id="update" type="file">
+    <input id="update-folder" type="file" webkitdirectory>
+    <p class="note" data-text="update"></p>
+    <div class="chosen" id="update-chosen">Nothing chosen yet.</div>
+    <div class="detected" id="update-detected" hidden></div>
+  </section>
+  <section id="dlc-step">
+    <h2><span class="n">2. </span>Add the DLC (optional)</h2>
+    <label class="button" for="dlc">Choose packages or zips</label>
+    <label class="button" for="dlc-folder">Choose a folder</label>
+    <button type="button" id="dlc-clear" hidden>Remove all</button>
+    <input id="dlc" type="file" multiple>
+    <input id="dlc-folder" type="file" webkitdirectory>
+    <div class="note" data-text="dlc"></div>
+    <ul class="packs" id="dlc-packs"></ul>
+    <div class="chosen" id="dlc-chosen" role="status">No DLC chosen.</div>
+    <div class="detected bad" id="dlc-detected" hidden></div>
+  </section>
+  <!-- 2026-12-11 (pgr4-nx hand-off 6; blacklight_reswitch's and celosia-nx's installers): LSFG frame generation's
+       shaders, made here from the player's own Lossless.dll (lib/lsfg.js); game.json "lsfg" -->
+  <section id="lsfg-step" hidden>
+    <h2><span class="n"></span>Add frame generation (optional)</h2>
+    <!-- tasm-nx-installer (2026-12-24, the user): into the port's own folder, and a zip of that folder alone -->
+    <p>The port can show a generated frame between each two of the game's own, for smoother motion. That needs shaders
+      made from your own copy of <strong>Lossless Scaling</strong> (the Windows app on Steam). Choose its
+      <code>Lossless.dll</code> here, usually in
+      <code>C:\Program Files (x86)\Steam\steamapps\common\Lossless Scaling</code>.</p>
+    <p class="note" style="margin-bottom: 12px">The shaders are made in this browser, in about a minute, and go in
+      <code>switch/<span data-game="package"></span>/lsfg/</code>. The DLL stays on this computer: it is not uploaded and
+      not put in the zip.</p>
+    <label class="button" for="dll">Choose Lossless.dll</label>
+    <input id="dll" type="file" accept=".dll">
+    <button id="lsfg-remove" type="button" hidden>Leave it out</button>
+    <button id="lsfg-only" type="button" hidden>Download only the LSFG files</button>
+    <div class="chosen" id="lsfg-state">Not added: the package has no frame generation shaders.</div>
+  </section>
+  <section>
+    <h2><span class="n">3. </span>Create the package</h2>
+    <label class="option" id="compile-row"><input id="compile" type="checkbox" checked>
+      <span>Compile the shaders for the Switch here (recommended: the game starts and plays without compile stutters).
+        Unticked, the Switch compiles each one the first time the game draws with it.</span></label>
+    <!-- ssasr-nx-installer (2026-12-02): the coverage levels of the shader compile (manifest build.coverage; app.js) -->
+    <div class="option coverage" id="coverage-row" hidden>
+      <span>How many of the game's shader variants to compile: every one the console met in play, and the ones the
+        predictor expects from them. More takes longer here and more room on the SD card, and leaves fewer for the Switch
+        to compile in play.</span>
+      <div id="coverage-choices"></div>
+    </div>
+    <!-- 2026-11-23 (vivapinata-nx-installer's options): the re-encodes of game.json "movies" and "audio" -->
+    <p class="note" id="reencode-note" hidden>The re-encodes are lossy (smaller files, a little less quality) and optional:
+      untick either one to keep the game's original movies or sounds (packed losslessly, as every file is; the port plays
+      the originals as before).</p>
+    <label class="option" id="audio-row" hidden><input id="audio" type="checkbox" checked>
+      <span id="audio-text">Re-encode the music and voices to Opus (recommended). Needs a browser with an Opus encoder
+        (Chrome, Edge or Firefox); without one, or unticked, the original sounds are kept.</span></label>
+    <label class="option" id="movies-row" hidden><input id="movies" type="checkbox" checked>
+      <span id="movies-text">Re-encode the movies to H.265 (recommended: the Switch's video hardware plays them). Needs a
+        browser with an H.265 encoder (Chrome or Edge on a recent graphics card); without one, or unticked, the original
+        movies are kept.</span></label>
+    <!-- 2026-11-26 (ilomilo-nx, the user: "give an option to exclude the trial video"): game.json "leave_out" -->
+    <label class="option" id="leave-out-row" hidden><input id="leave-out" type="checkbox" checked>
+      <span id="leave-out-text">Leave out the files this port never uses (recommended).</span></label>
+    <p id="nro-auto" hidden></p>
+    <p class="note" id="time-estimate"></p>
+    <button id="create" class="primary" disabled>Create the zip</button>
+    <p class="note" id="create-hint" hidden>Choose your game above first, or untick its box.</p>
+    <!-- tasm-nx-installer (2026-12-21): the game's files are never packed (game.json "asis": the .pkz are zlib already) -->
+    <p class="note">The shaders built into the NRO are compiled on all of this computer's cores. The game's files go in
+      the zip as they are, only when the box above is ticked. The zip downloads while it is written.</p>
+    <progress id="bar" max="1" value="0" hidden></progress>
+    <div id="status" hidden><div id="status-stage"></div><div id="status-time"></div></div>
+    <div id="log" role="log" aria-live="polite"></div>
+  </section>
+  <section>
+    <h2><span class="n">4. </span>Copy it to the Switch</h2>
+    <ol>
+      <!-- tasm-nx-installer (2026-12-21): no "delete game_root first" step: nothing here is packed, and the player's
+           game files are kept in game_root/ -->
+      <li>Extract the zip to the root of the SD card: it makes <code>switch/<span data-game="package"></span>/</code>.
+        An older version's files there are replaced; your saves (<code>userdata/</code>) stay.</li>
+      <!-- 2026-12-22 (the user): these follow the box in the game's step (app.js, gameSteps) -->
+      <li data-with-game>Your game's files, and the DLC you chose, are in the zip: there is nothing else to copy.</li>
+      <li data-without-game>Copy your game's files (<code>default.xex</code>, <code>Data</code>, <code>Video</code> and
+        <code>nxeart</code>, which holds the menus' pictures) to <code>switch/<span data-game="package"></span>/game_root/</code> and any DLC packages to
+        <code>switch/<span data-game="package"></span>/dlc/</code>, as they are (out of their zips). Skip this if they are already there.</li>
+      <li>Open <code>re_tasm2-nx</code> once from the <strong>Album</strong> and press <strong>A</strong> to install its
+        HOME Menu icon, then start the game from that icon. (Or in Sphaira: Options, <strong>Install Forwarder</strong>,
+        with Address Space 39-bit and CPU Cores 4.)</li>
+      <!-- 2026-12-24: only with LSFG's shaders (app.js showLsfg) -->
+      <li id="lsfg-use" hidden>Frame generation starts switched off. In the game, hold <strong>A+B+X+Y+L+R</strong> for the
+        port's menu and set <strong>Frame generation (LSFG)</strong> to <strong>30 x2</strong>, then close the menu.</li>
+      <li data-text="settings"></li>
+    </ol>
+  </section>
+  <footer>
+    <p>Made with renut_nx_ultimate_installer (GPL-3.0), from kameo-nx-installer, rr6-nx-installer and
+      katamari-nx-installer. See NOTICES.md.</p>
+    <p data-text="footer"></p>
+  </footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

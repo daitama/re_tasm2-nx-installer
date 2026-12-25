@@ -1,0 +1,44 @@
+# The site, with the port's NRO beside it. A web page may not read a GitHub release's files (they carry no CORS header),
+# so this takes the NRO from the port's release and puts it in the published site only: it is never in git. Without the
+# release (or with another NRO in it) the site is published all the same, and the page asks the player for the file.
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: The NRO of the port's release
+        run: |
+          version=$(jq -r .version release/manifest.json)
+          name=$(jq -r '.builds[0].nro' release/manifest.json)
+          want=$(jq -r '.builds[0].nro_sha256' release/manifest.json)
+          url="https://github.com/daitama/re_tasm2-nx/releases/download/v$version/$name"
+          mkdir -p nro
+          if curl -fL --retry 3 -o "nro/$name" "$url" && echo "$want  nro/$name" | sha256sum -c -; then
+            echo "$want" > "nro/$name.sha256"  # what the page looks for
+            echo "$name of v$version is on the site"
+          else
+            rm -rf nro
+            echo "::warning::no matching $name in v$version: the page will ask the player for it"
+          fi
+          rm -rf .git
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v5
