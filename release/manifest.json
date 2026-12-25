@@ -5,8 +5,8 @@
       "edition": "Xbox 360 disc",
       "xex_sha256": "d5ae426693a4a5476287f6d89db8d195f4a09edea24604dd4a7faae9203ff7f4",
       "nro": "re_tasm2-nx.nro",
-      "nro_sha256": "0a6e74e90d3eb3d0b66bacdab2e9bf5a3c9e3e568c9e4f1d107ba4d7653fcaa9",
-      "nro_size": 160665753,
+      "nro_sha256": "d353466f44449fc7d5b0deba55f0ad7f7090e23cb0e6ca82f12ddddbb7e9def8",
+      "nro_size": 160686233,
       "game_files": {
         "Data/Antenna_Main.pkz": 131072,
         "Data/BaseAudio.pkz": 3276800,
